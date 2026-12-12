@@ -1,0 +1,4 @@
+Librerie e font inclusi in questo sito:
+- p5.js 2.4.0 (lib/p5.min.js) - licenza LGPL 2.1 - https://p5js.org
+- Figtree (fonts/figtree-*) - SIL Open Font License 1.1 - https://github.com/erikdkennedy/figtree
+- Young Serif (fonts/young-serif-*) - SIL Open Font License 1.1 - https://github.com/noirblancrouge/YoungSerif

@@ -1,3 +1,9 @@
+/* Font ospitati insieme al sito (cartella fonts/): nessuna richiesta a Google Fonts */
+@font-face{font-family:Figtree;font-weight:400;font-style:normal;font-display:swap;src:url(fonts/figtree-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Figtree;font-weight:600;font-style:normal;font-display:swap;src:url(fonts/figtree-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Figtree;font-weight:800;font-style:normal;font-display:swap;src:url(fonts/figtree-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"Young Serif";font-weight:400;font-style:normal;font-display:swap;src:url(fonts/young-serif-latin-400-normal.woff2) format("woff2")}
+
 /* ===== style.css =====
    Stile della pagina. Il disegno dell'app è tutto nella tela p5: qui restano solo
    lo sfondo, il centraggio della tela e i campi di testo HTML che p5 sovrappone alla tela. */

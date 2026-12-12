@@ -246,7 +246,7 @@ function popup(){
     const bl=[['Titolare','In un sito reale qui comparirebbero ragione sociale, sede e contatti del titolare e del DPO. Questo è un prototipo.',1.2],
       ['Quali dati','Nome, ruolo, azienda, dimensione del team, risposte al test e messaggi del forum: solo ciò che inserisci tu.',1.1],
       ['Perché','Per mostrarti profilo, risultato e forum. Base giuridica: la tua richiesta e il tuo consenso (art. 6 GDPR). I cookie facoltativi solo con consenso.',1.6],
-      ['Dove e per quanto','Solo in questo browser, finché non li elimini: nessun dato viene inviato a un server. Il sito carica però i caratteri da Google Fonts e p5.js da jsDelivr.',1.7],
+      ['Dove e per quanto','Solo in questo browser, finché non li elimini: nessun dato viene inviato a un server. Caratteri e librerie sono serviti dallo stesso sito, senza servizi esterni.',1.7],
       ['I tuoi diritti','Puoi vedere, correggere o cancellare i dati (artt. 15-17 GDPR) da Profilo › I tuoi dati, e cambiare i cookie quando vuoi.',1.4],
       ['Nota','Testo dimostrativo: prima della pubblicazione va rivisto da un consulente legale.',.9]];
     const tot=bl.reduce((a,b)=>a+b[2],0),av=h-170;let yy=y+78;
