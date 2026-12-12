@@ -1,0 +1,39 @@
+/* ===== style.css =====
+   Stile della pagina. Il disegno dell'app è tutto nella tela p5: qui restano solo
+   lo sfondo, il centraggio della tela e i campi di testo HTML che p5 sovrappone alla tela. */
+
+/* Margini di sicurezza dei telefoni con tacca o barra: il contenuto resta fuori dalle zone coperte */
+:root{
+  box-sizing:border-box;
+  padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);
+}
+
+/* La pagina occupa tutta la finestra, senza barre di scorrimento, con la tela centrata */
+html,body{margin:0;height:100%}
+body{
+  background:#12332E;          /* verde scuro (INK), lo stesso dello sfondo disegnato */
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  overflow:hidden;
+}
+
+/* <main id="m"> contiene la tela; position:relative serve a posizionare i campi di testo sopra di essa */
+main{position:relative}
+
+/* touch-action:none impedisce al browser di scorrere la pagina mentre si trascina la home */
+canvas{display:block;touch-action:none}
+
+/* Campi di testo creati da p5 (email, password, messaggio del forum): nascosti finché serve,
+   poi p5 li mostra e li posiziona sopra la tela (vedi place() in app.js) */
+input{
+  position:absolute;
+  display:none;
+  box-sizing:border-box;
+  border:2px solid #111;
+  border-radius:99px;
+  background:#fff;
+  color:#111;
+  padding:0 16px;
+  font-family:Figtree,sans-serif;
+}
