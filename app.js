@@ -35,7 +35,7 @@ let W=390,H=780,wide=false,tx=0,ty=0,ts=1;
 // tmp = scelte non ancora salvate nel pop-up; dr = bozza della schermata «I tuoi dati»; delAsk = attesa di conferma per eliminare i dati.
 let k=1,ox=0,oy=0,sy=0,target=0,drag=null,moved=0,view='home',hits=[],picks=[],order=[],at=0,logged=false,open=-1,info=false,filtro='Tutte',born=0,inputs=[],cnv,signup=false,user={},consent=null,cpop=0,cfrom=1,tmp={stat:false,mkt:false},dr={team:-1,col:0},delAsk=false;
 // Discussioni di esempio del forum dimostrativo: t = titolo, a = autore, c = categoria, r = risposte.
-let posts=[{t:"Come date feedback a chi lavora da remoto?",a:"Esempio · Giulia",c:"Feedback",r:["Quindici minuti ogni settimana, con l'agenda decisa dalla persona."]},{t:"Come comunicate la fascia retributiva negli annunci?",a:"Esempio · Sara",c:"Selezione",r:[]},{t:"Come proteggete il tempo di disconnessione?",a:"Esempio · Luca",c:"Benessere",r:["Messaggi programmati e un accordo scritto sulle fasce orarie."]}];
+let posts=[{t:"Come date feedback a chi lavora da remoto?",a:"Giulia",c:"Feedback",r:["Quindici minuti ogni settimana, con l'agenda decisa dalla persona."]},{t:"Come comunicate la fascia retributiva negli annunci?",a:"Sara",c:"Selezione",r:[]},{t:"Come proteggete il tempo di disconnessione?",a:"Luca",c:"Benessere",r:["Messaggi programmati e un accordo scritto sulle fasce orarie."]}];
 // pc(): categoria di una discussione (quelle salvate prima delle categorie finiscono in «Generale»).
 const pc=p=>p.c||'Generale';
 // carica(): recupera risposte e messaggi salvati. Usa getItem() di p5, che funziona solo
@@ -43,7 +43,8 @@ const pc=p=>p.c||'Generale';
 // Accetta sia l'oggetto salvato da storeItem() sia il vecchio testo JSON scritto con localStorage.
 function carica(){
   try{let d=getItem('pianta-p5');if(typeof d==='string')d=JSON.parse(d);
-    if(d&&Array.isArray(d.picks)&&Array.isArray(d.posts)){picks=d.picks;posts=d.posts;user=d.user||{};consent=d.consent||null;logged=!!d.logged}}catch(e){}
+    if(d&&Array.isArray(d.picks)&&Array.isArray(d.posts)){picks=d.picks;posts=d.posts.map(p=>({...p,a:String(p.a||'').replace(/^Esempio · /,'')}));   // ripulisce anche le discussioni già salvate nel browser
+    user=d.user||{};consent=d.consent||null;logged=!!d.logged}}catch(e){}
 }
 // save(): salva risposte, messaggi, profilo, cookie e sessione nel browser con storeItem() di p5 (se il browser lo consente).
 const save=()=>{try{storeItem('pianta-p5',{picks,posts,user,consent,logged})}catch(e){}};

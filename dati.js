@@ -48,7 +48,7 @@ const S=[
 
 // Categorie e annunci di esempio della colonna laterale del forum (annuncio = [etichetta, titolo, riga di testo]).
 const CATS=['Tutte','Generale','Feedback','Selezione','Benessere','Normativa'];
-const ANN=[['In evidenza','Regole del forum','Racconta le situazioni senza nomi.'],['Evento · esempio','Webinar sul feedback','Giovedì alle 17:30, per tutti.'],['Novità · esempio','Categoria Normativa','Dubbi su permessi e contratti.']];
+const ANN=[['In evidenza','Regole del forum','Racconta le situazioni senza nomi.'],['Evento','Webinar sul feedback','Giovedì alle 17:30, per tutti.'],['Novità','Categoria Normativa','Dubbi su permessi e contratti.']];
 
 // Dimensioni del team tra cui scegliere nella schermata «I tuoi dati».
 const TEAMS=['1–5 persone','6–15 persone','Oltre 15 persone'];
