@@ -134,7 +134,7 @@ function para(s,x,y,w,h,size,c=INK,wt=400){
 }
 // hit() registra un'area cliccabile per questo fotogramma;
 // group() sposta e scala un blocco intero, comprese le sue aree.
-function hit(x,y,w,h,fn){hits.push([tx+x*ts,ty+y*ts,w*ts,h*ts,fn])}
+function hit(x,y,w,h,fn,proprio){hits.push([tx+x*ts,ty+y*ts,w*ts,h*ts,fn,proprio])}
 // HOVER: punta = posizione del mouse in coordinate logiche (null con il tocco o fuori dalla tela);
 // sopra = area sotto il mouse, sfuma = quanto è già comparso l'effetto (da 0 a 1).
 // blocca è la funzione delle aree che fermano i clic senza fare nulla: non si evidenziano.
@@ -145,7 +145,7 @@ function hover(){
   let h=punta&&drag===null&&[...hits].reverse().find(([x,y,w,h])=>punta[0]>=x&&punta[1]>=y&&punta[0]<=x+w&&punta[1]<=y+h);
   if(h&&(h[4]===blocca||h[2]>W))h=null;          // barre, pannelli e sfondi che chiudono le finestre
   cnv.elt.style.cursor=h?'pointer':'default';
-  if(!h){sopra='';return}
+  if(!h||h[5]){sopra='';return}                  // h[5]: l'area disegna da sé il proprio effetto
   const [x,y,w,a]=h,id=[x,y,w,a].map(round).join();
   if(id!==sopra){sopra=id;sfuma=0}
   sfuma=lerp(sfuma,1,.25);
@@ -183,16 +183,28 @@ function plant(i,x,y,s,grey){
 const frame=()=>wide?[-41,80,.9]:[15.6,58,.92];
 // Menu: intestazione costante su ogni schermata e su entrambi i layout.
 // A sinistra il logo, in alto a destra i pulsanti Test, Forum e Profilo.
+const navf=[0,0,0,0,0];   // sfumatura dell'hover: Test, Forum, Profilo, Link, logo
 function nav(){
-  const items=[['Test','home'],['Forum','forum'],['Profilo','profile']];
-  const bw=wide?104:68,bh=wide?40:32,gap=4,y=wide?20:12,x0=W-(wide?44:10)-3*bw-2*gap;
+  const items=[['Test','home'],['Forum','forum'],['Profilo','profile'],['Link','links']];
+  const bw=wide?104:56,bh=wide?40:32,gap=wide?4:2,y=wide?20:12,x0=W-(wide?44:10)-items.length*bw-(items.length-1)*gap;
   // header lime a tutta larghezza; l'area cliccabile vuota blocca ciò che scorre sotto
   const L=-ox/k,top=-oy/k,hh=wide?72:56;
   noStroke();fill(VERVEINE);rect(L,top,W-2*L,hh-top);hit(L,top,W-2*L,hh-top,blocca);
-  txt('Growthmaker',wide?44:14,y+bh/2,wide?27:19,INK,400,LEFT,'Young Serif');
+  // hover dell'intestazione: sfondo #FAFBF0 che compare in modo graduale; logo e pulsanti hanno ognuno la propria sfumatura
+  const bs=wide?16:13,under=(rx,ry,rw,rh)=>!!(punta&&!cpop&&drag===null&&punta[0]>=rx&&punta[0]<=rx+rw&&punta[1]>=ry&&punta[1]<=ry+rh);
+  const bg=(i,rx,ry,rw,rh,su)=>{const st=min(deltaTime,50)/300;navf[i]=constrain(navf[i]+(su?st:-st),0,1);const e=navf[i]*navf[i]*(3-2*navf[i]);   // 0,3 secondi, con partenza e arrivo dolci
+    if(e>.005){push();noStroke();fill(250,251,240,255*e);rect(rx,ry,rw,rh,rh/2);pop()}return e};
+  // logo: «Growthmaker» a riposo, al passaggio diventa «pagina principale» con lo stesso stile dei pulsanti
+  const lx=wide?44:14,ls=wide?27:19,lp=wide?14:10;
+  push();textFont('Young Serif');textWeight(400);textSize(ls);const w1=textWidth('Growthmaker');textFont('Figtree');textWeight(600);textSize(bs);const w2=textWidth('pagina principale');pop();
+  const rx=lx-lp,lw=min(max(w1,w2)+lp*2,x0-gap-rx),f=bg(4,rx,y,lw,bh,under(rx,y,lw,bh));
+  txt('Growthmaker',lx,y+bh/2,ls,'rgba(20,20,20,'+(1-f)+')',400,LEFT,'Young Serif');
+  if(f>.005)txt('pagina principale',rx+lw/2,y+bh/2,bs,'rgba(20,20,20,'+f+')',600,CENTER);
+  hit(rx,y,lw,bh,()=>{open=-1;go('home')},true);
   items.forEach(([l,v],i)=>{const x=x0+i*(bw+gap),on=view===v||(v==='home'&&['quiz','result','answers'].includes(view))||(v==='profile'&&view==='edit');
-    if(on)card(x,y,bw,bh,'#FFFFFF');txt(l,x+bw/2,y+bh/2,wide?16:14,INK,600,CENTER);
-    hit(x,y,bw,bh,()=>{open=-1;if(v!=='home'&&!logged)openSignup();else go(v)})});   // senza sessione: nuovo account
+    bg(i,x,y,bw,bh,under(x,y,bw,bh));
+    if(on)card(x,y,bw,bh,'#FFFFFF');txt(l,x+bw/2,y+bh/2,bs,INK,600,CENTER);
+    hit(x,y,bw,bh,()=>{open=-1;if(v!=='home'&&v!=='links'&&!logged)openSignup();else go(v)},true)});   // senza sessione: nuovo account
 }
 // pill(): pulsante piccolo a pillola, usato per «Il mio risultato».
 const pill=(l,x,y,w,bg,fn)=>{card(x,y,w,46,bg,23);txt(l,x+w/2,y+23,16,INK,800,CENTER);hit(x,y,w,46,fn)};
@@ -230,7 +242,7 @@ function cielo(L,top,R){noStroke();fill(CIELO);rect(L,top,R-L,H-top)}
 // Va caricato per ultimo: usa le funzioni di tutti gli altri file.
 
 // Tabella delle schermate: ogni voce è la funzione che disegna quella schermata.
-const screens={home,quiz,result,answers,login,profile,edit,forum};
+const screens={home,quiz,result,answers,login,profile,edit,forum,links:linksTab};
 
 // registraEventi(): chiamata da setup(). Collega clic e trascinamento sulla tela.
 function registraEventi(){

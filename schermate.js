@@ -338,3 +338,36 @@ function send(){
   if(open<0)posts.unshift({t:v.slice(0,120),a:user.nome||'Tu',c:filtro==='Tutte'?'Generale':filtro,r:[]});else posts[open].r.push(v.slice(0,200));
   save();go('forum');
 }
+// ==================================================================
+// LINK
+// ==================================================================
+// Scheda «Link»: tre riquadri che si sollevano al passaggio del mouse.
+// url vuoto = segnaposto: per attivare LinkedIn basta scrivere qui l'indirizzo.
+const LINKS=[
+  {nome:'Instagram',voce:'@growthmaker_HR',testo:'Seguici su Instagram.',url:'https://www.instagram.com/growthmaker_HR',colore:'#AAEE20',pianta:2},
+  {nome:'Cattedra\nUNESCO',voce:'Urban Health',testo:'Il sito della UNESCO Chair on Urban Health.',url:'https://urbanhealthunescochair.org',colore:'#A5BDE9',pianta:4},
+  {nome:'LinkedIn',voce:'In arrivo',testo:'Qui comparirà il nostro profilo.',url:'',colore:'#D3DEF4',pianta:1}];
+const alzata=[0,0,0];   // quanto è sollevato ogni riquadro (da 0 a 1)
+
+function linksTab(){
+  top_('I nostri link',()=>go('home'));
+  LINKS.forEach((l,n)=>{
+    const [x,y,w,h]=wide?[244+n*320,140,296,420]:[24,86+n*196,342,180];
+    const su=!!(l.url&&punta&&!cpop&&punta[0]>=tx+x*ts&&punta[0]<=tx+(x+w)*ts&&punta[1]>=ty+y*ts&&punta[1]<=ty+(y+h)*ts);
+    const a=alzata[n]=lerp(alzata[n],su?1:0,.2);
+    push();translate(0,-10*a);
+    if(l.url){card(x,y,w,h,l.colore,28);if(a>.01){noFill();stroke(20,20,20,255*a);strokeWeight(2.5);rect(x,y,w,h,18)}}
+    else{push();fill(PANNA);stroke(INK);strokeWeight(1.5);drawingContext.setLineDash([8,8]);rect(x,y,w,h,18);pop()}
+    if(wide){
+      plant(l.pianta,x+w/2,y+150-8*a,1.15+.15*a,!l.url);
+      const nr=l.nome.split('\n'),dy=nr.length>1?14:0;nr.forEach((r,i)=>txt(r,x+24,y+230-(nr.length>1?16:0)+i*34,30,INK,400,LEFT,'Young Serif'));txt(l.voce,x+24,y+270+dy,15,INK,800);para(l.testo,x+24,y+290+dy,w-48,50,17);
+    }else{
+      plant(l.pianta,x+w-58,y+88-6*a,.65+.08*a,!l.url);
+      const nr=l.nome.split('\n'),dy=nr.length>1?10:0;nr.forEach((r,i)=>txt(r,x+20,y+(nr.length>1?28:36)+i*26,22,INK,400,LEFT,'Young Serif'));txt(l.voce,x+20,y+68+dy,13,INK,800);para(l.testo,x+20,y+84+dy,w-140,40,14);
+    }
+    if(l.url){const bx=x+(wide?24:20),by=y+h-(wide?62:48),bw=(wide?110:96)+24*a;
+      card(bx,by,bw,36,'#FFFFFF',18);txt('Apri ↗',bx+bw/2,by+18,15,INK,800,CENTER)}
+    pop();
+    if(l.url)hit(x,y,w,h,()=>window.open(l.url,'_blank','noopener'),true);
+  });
+}
