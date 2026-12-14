@@ -7,15 +7,17 @@
 // ==================================================================
 // Palette dei colori, stato dell'app (schermata, risposte, forum), salvataggio nel browser e punteggio.
 
-// ---------- PALETTE "tramonto ai frutti di bosco" ----------
+// ---------- PALETTE "lime, prato e cielo" ----------
 // Per cambiare colori basta modificare i valori qui sotto.
-const BRUME='#D5EFF8', MENTHE='#EEEADF', LIMONADE='#F4F2EA', VERVEINE='#E2F94F', // i quattro colori scelti
+const BRUME='#D3DEF4', MENTHE='#A5BDE9', LIMONADE='#F1F8CC', VERVEINE='#AAEE20', // azzurri, una tinta verde chiara e il lime
+      VASO='#5F8EEF',    // azzurro ruscello: vasi
+      PRATO='#AAEE20',   // verde prato: foglie, cornici delle risposte, barre e alcuni foglietti
       INK='#141414',     // nero: testo e linee
       SCHEDA=MENTHE,     // schede principali
-      SPENTO='#DDD8C9',  // pallini non ancora raggiunti
+      SPENTO='#C9D2C6',  // pallini non ancora raggiunti
       TENUE='#111111',   // testo secondario
-      PANNA='#F8F6EF',   // bianco caldo: schede e nuvole
-      CIELO='#FFFFFF';   // fondo bianco, tanto respiro
+      PANNA='#F3F5E6',   // panna, stessa sfumatura del fondo: schede e nuvole
+      CIELO='#FAFBF1';   // fondo bianco caldo (sfumatura lime), tanto respiro
 // STATO DEL LAYOUT
 // W,H = misure logiche della tela; wide = computer; k = scala; ox,oy = margini;
 // tx,ty,ts = spostamento di un gruppo, usato anche per le aree cliccabili;
@@ -133,6 +135,22 @@ function para(s,x,y,w,h,size,c=INK,wt=400){
 // hit() registra un'area cliccabile per questo fotogramma;
 // group() sposta e scala un blocco intero, comprese le sue aree.
 function hit(x,y,w,h,fn){hits.push([tx+x*ts,ty+y*ts,w*ts,h*ts,fn])}
+// HOVER: punta = posizione del mouse in coordinate logiche (null con il tocco o fuori dalla tela);
+// sopra = area sotto il mouse, sfuma = quanto è già comparso l'effetto (da 0 a 1).
+// blocca è la funzione delle aree che fermano i clic senza fare nulla: non si evidenziano.
+let punta=null,sopra='',sfuma=0;
+const blocca=()=>{};
+// hover(): evidenzia l'area cliccabile in cima sotto il mouse e mostra il cursore a manina.
+function hover(){
+  let h=punta&&drag===null&&[...hits].reverse().find(([x,y,w,h])=>punta[0]>=x&&punta[1]>=y&&punta[0]<=x+w&&punta[1]<=y+h);
+  if(h&&(h[4]===blocca||h[2]>W))h=null;          // barre, pannelli e sfondi che chiudono le finestre
+  cnv.elt.style.cursor=h?'pointer':'default';
+  if(!h){sopra='';return}
+  const [x,y,w,a]=h,id=[x,y,w,a].map(round).join();
+  if(id!==sopra){sopra=id;sfuma=0}
+  sfuma=lerp(sfuma,1,.25);
+  push();fill(20,20,20,18*sfuma);stroke(20,20,20,220*sfuma);strokeWeight(2);rect(x,y,w,a,a<60?a/2:18);pop();
+}
 // group(): sposta e scala un blocco intero (sul computer le schermate sono ridotte al 90%) e adatta anche le aree cliccabili.
 function group(x,y,s,fn){push();translate(x,y);scale(s);tx=x;ty=y;ts=s;fn();tx=ty=0;ts=1;pop()}
 // Pulsante a pillola.
@@ -147,7 +165,7 @@ function half(x,y,d,c,a){push();translate(x,y);rotate(a);stroke(INK);strokeWeigh
 // (x,y) = centro del bordo superiore del vaso; grey = livello non ancora raggiunto.
 function plant(i,x,y,s,grey){
   push();translate(x,y);scale(s*.76);translate(-100,-114);stroke(grey?'#999':INK);strokeWeight(1.8);
-  const green=grey?'#bbb':VERVEINE;
+  const green=grey?'#bbb':PRATO;
   const pad=(px,py,w)=>{fill(green);rect(px-w/2,py-9,w,18,9)};
   // wood(spessore, disegno): rami con tratto tondo, disegnati con le curve bezier() e le line() di p5.
   // push()/pop() ripristinano lo stile, quindi i riempimenti (foglie, vaso) non cambiano.
@@ -157,7 +175,7 @@ function plant(i,x,y,s,grey){
   if(i===2){wood(5,()=>bezier(100,113,97.33,104.33,97.33,95.33,100,86));pad(86,84,28);pad(114,78,28)}
   if(i===3){wood(6,()=>{bezier(100,113,90,96,112,86,100,68);line(100,68,100,46)});wood(4,()=>line(101,86,128,76));pad(132,74,38);pad(80,66,38);pad(100,44,50)}
   if(i===4){wood(9,()=>{bezier(100,113,74,96,130,88,108,70);bezier(108,70,86,52,88,52,102,38)});wood(5,()=>{line(96,90,62,66);line(112,74,142,72)});pad(146,70,48);pad(58,60,60);pad(104,32,78)}
-  fill(grey?'#999':MENTHE);quad(50,114,150,114,140,144,60,144);
+  fill(grey?'#999':VASO);quad(50,114,150,114,140,144,60,144);
   pop();
 }
 // frame(): posizione e scala del contenuto sotto l'intestazione (stessa su tutte le schermate interne).
@@ -170,7 +188,7 @@ function nav(){
   const bw=wide?104:68,bh=wide?40:32,gap=4,y=wide?20:12,x0=W-(wide?44:10)-3*bw-2*gap;
   // header lime a tutta larghezza; l'area cliccabile vuota blocca ciò che scorre sotto
   const L=-ox/k,top=-oy/k,hh=wide?72:56;
-  noStroke();fill(VERVEINE);rect(L,top,W-2*L,hh-top);hit(L,top,W-2*L,hh-top,()=>{});
+  noStroke();fill(VERVEINE);rect(L,top,W-2*L,hh-top);hit(L,top,W-2*L,hh-top,blocca);
   txt('Growthmaker',wide?44:14,y+bh/2,wide?27:19,INK,400,LEFT,'Young Serif');
   items.forEach(([l,v],i)=>{const x=x0+i*(bw+gap),on=view===v||(v==='home'&&['quiz','result','answers'].includes(view))||(v==='profile'&&view==='edit');
     if(on)card(x,y,bw,bh,'#FFFFFF');txt(l,x+bw/2,y+bh/2,wide?16:14,INK,600,CENTER);
@@ -224,6 +242,9 @@ function registraEventi(){
   // TRASCINAMENTO della home: p5 non ha un evento unico per mouse e tocco, quindi qui si usano i
   // pointer events del browser. moved somma lo spostamento per distinguere trascinamento e tocco.
   cnv.elt.addEventListener('pointerdown',e=>{drag=e.clientY;moved=0});
+  // HOVER: solo con mouse o penna, sul tocco non esiste.
+  cnv.elt.addEventListener('pointermove',e=>{const r=cnv.elt.getBoundingClientRect();punta=e.pointerType==='touch'?null:[(e.clientX-r.left-ox)/k,(e.clientY-r.top-oy)/k]});
+  cnv.elt.addEventListener('pointerleave',()=>punta=null);
   cnv.elt.addEventListener('pointermove',e=>{if(drag===null||view!=='home'||cpop)return;const d=(drag-e.clientY)/k;moved+=abs(d);target=sy=constrain(sy+d,0,2*H);drag=e.clientY});
   ['pointerup','pointercancel'].forEach(n=>window.addEventListener(n,()=>drag=null));
 }
@@ -243,5 +264,6 @@ function draw(){
     // menu sempre in alto a destra; la schermata è ridotta e spostata sotto l'intestazione (frame) su computer e telefono
     const [gx,gy,gs]=frame();nav();group(gx,gy,gs,screens[view])}
   if(cpop)popup();   // il pop-up su dati e cookie sta sopra a tutto
+  hover();           // effetto sull'area cliccabile sotto il mouse
   pop();
 }

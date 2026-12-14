@@ -17,7 +17,7 @@
 /* La pagina occupa tutta la finestra, senza barre di scorrimento, con la tela centrata */
 html,body{margin:0;height:100%}
 body{
-  background:#FFFFFF;          /* lo stesso dello sfondo disegnato */
+  background:#FAFBF1;          /* lo stesso dello sfondo disegnato */
   display:flex;
   justify-content:center;
   align-items:center;

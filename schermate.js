@@ -16,13 +16,13 @@ function home(){
     foglietto(470,135,220,VERVEINE,-.05,'Obiettivo','Ascoltare di più');
     foglietto(930,160,240,MENTHE,.06,'Feedback','Com’è andata la settimana?');
     foglietto(190,440,250,MENTHE,.04,'Riflessione','Chi ha fatto un buon lavoro?');
-    foglietto(1000,450,230,VERVEINE,-.06,'Il test','30 domande, con fonti');
+    foglietto(1000,450,230,PRATO,-.06,'Il test','30 domande, con fonti');
     foglietto(330,660,240,BRUME,-.03,'Da ricordare','Non è un voto');
     foglietto(810,650,240,MENTHE,.05,'Benessere','Rispettare le pause');
     plant(4,170,250,1.3);plant(2,1070,665,1.2);plant(1,585,665,1);
   }else{
     foglietto(108,120,200,MENTHE,-.06,'Feedback','Com’è andata?',.85);
-    foglietto(290,150,200,VERVEINE,.07,'Il test','30 domande, con fonti',.8);
+    foglietto(290,150,200,PRATO,.07,'Il test','30 domande, con fonti',.8);
     foglietto(110,600,200,BRUME,.05,'Da ricordare','Non è un voto',.85);
     foglietto(285,650,200,MENTHE,-.06,'Benessere','Rispettare le pause',.8);
     plant(4,315,570,.8);plant(2,70,705,.8);
@@ -58,10 +58,10 @@ function home(){
   if(wide){txt('Cinque modi',80,H+110,66,PANNA,400,LEFT,'Young Serif');txt('di crescere',80,H+185,66,PANNA,400,LEFT,'Young Serif');
     }
   else{txt('Cinque modi',24,H+78,36,PANNA,400,LEFT,'Young Serif');txt('di crescere',24,H+118,36,PANNA,400,LEFT,'Young Serif')}
-  (wide?[[190,400],[420,560],[600,330],[790,560],[1010,390]]:[[105,224],[285,274],[108,404],[282,454],[195,574]]).forEach(([x,y],i)=>{
-    push();translate(x,H+y+sin(millis()/800+i)*6);rotate([-.09,.07,-.04,.1,-.06][i]);const s=wide?1:.72;scale(s);
-    card(-105,-120,210,240,MENTHE,20);card(-93,-108,186,170,[BRUME,LIMONADE,BRUME,LIMONADE,BRUME][i],12);plant(i,0,20,1.15);txt(S[i][0],0,91,22,INK,800,CENTER);pop()});
-  blob(wide?330:330,H+(wide?300:170),24,MENTHE,8);blob(wide?900:40,H+(wide?290:600),30,MENTHE);blob(wide?590:320,H+(wide?690:640),32,VERVEINE,6);
+  (wide?[[170,400],[385,530],[600,330],[815,530],[1030,390]]:[[100,228],[290,248],[100,400],[290,420],[195,586]]).forEach(([x,y],i)=>{
+    push();translate(x,H+y+sin(millis()/800+i)*6);rotate([-.09,.07,-.04,.1,-.06][i]);const s=wide?1:.68;scale(s);
+    card(-105,-120,210,240,MENTHE,20);card(-93,-108,186,170,LIMONADE,12);plant(i,0,20,1.15);txt(S[i][0],0,91,22,INK,800,CENTER);pop()});
+  blob(wide?330:345,H+(wide?300:122),24,MENTHE,8);blob(wide?880:40,H+(wide?230:600),30,MENTHE);blob(wide?600:320,H+(wide?565:640),32,VERVEINE,6);
   btn('Fai il test',cx-115,H+(wide?670:690),230,start,VERVEINE,INK);
   txt('Privacy e cookie',cx,H+(wide?744:764),14,PANNA,600,CENTER);hit(cx-80,H+(wide?732:752),160,26,openCookie);
   pop();ty-=H;
@@ -82,7 +82,7 @@ function quiz(){
   if(wide){card(244,96,440,644,INK,34);card(276,128,110,34,VERVEINE,17);txt((at+1)+' di '+Q.length,331,145,16,INK,600,CENTER);para(q[1],278,220,372,400,46,'#fff',800);fill(BRUME);circle(610,665,130);plant(at<10?1:at<20?2:3,610,700,1.2)}
   else{card(24,106,342,188,INK,30);card(44,124,88,28,VERVEINE,14);txt((at+1)+' di '+Q.length,88,138,14,INK,600,CENTER);para(q[1],46,170,298,108,26,'#fff',600)}
   order[at].forEach((o,n)=>{const [x,y,w,h]=wide?[704+(n%2)*244,96+floor(n/2)*328,232,316]:[24,310+n*112,342,100];
-    const on=prova[at]===o;card(x,y,w,h,on?INK:[VERVEINE,PANNA,MENTHE,BRUME][n],26);
+    const on=prova[at]===o;card(x,y,w,h,on?INK:PRATO,26);
     if(wide){card(x+14,y+14,w-28,h-72,'#fff',18);para(q[2][o][0],x+30,y+34,w-60,h-110,23);tick(x+w-34,y+h-30,on?VERVEINE:'#fff',32)}
     else{card(38,y+12,266,76,'#fff',18);para(q[2][o][0],50,y+20,244,62,17);tick(335,y+50,on?VERVEINE:'#fff')}
     hit(x,y,w,h,()=>{prova[at]=o;if(++at<Q.length)go('quiz');else{picks=prova;at=0;save();go('result')}})});
@@ -129,8 +129,8 @@ function answers(){
 function infoBtn(x,y){fill(PANNA);stroke(INK);strokeWeight(2);circle(x,y,28);txt('i',x,y-1,17,INK,800,CENTER);hit(x-18,y-18,36,36,()=>info=true)}
 // infoPanel(): finestra che spiega il risultato. Oscura lo sfondo, mostra il testo e si chiude con «Chiudi» o toccando fuori.
 function infoPanel(x,y,w,h,t,sz){
-  card(-400,-400,2400,1800,'rgba(18,51,46,.85)',0);hit(-400,-400,2400,1800,()=>info=false);
-  card(x,y,w,h,PANNA,30);hit(x,y,w,h,()=>{});txt('Come leggere il risultato',x+24,y+38,sz+6,INK,800);
+  card(-400,-400,2400,1800,'rgba(20,30,60,.85)',0);hit(-400,-400,2400,1800,()=>info=false);
+  card(x,y,w,h,PANNA,30);hit(x,y,w,h,blocca);txt('Come leggere il risultato',x+24,y+38,sz+6,INK,800);
   const lv=S.map((s,n)=>s[0]+' '+s[2]+'–'+(n<4?S[n+1][2]-1:MAX)).join(' · ');
   const bl=[['Le domande sono '+Q.length+' e ogni risposta vale da 0 a 3 punti, quindi il massimo è '+MAX+'. Tu hai fatto '+t+' punti.',2],['Le cinque piante sono cinque tappe: '+lv+'. Non è un voto e nessuna tappa è sbagliata.',3],['Mostra come si presentano oggi le tue abitudini di cura delle persone, non chi sei né come funziona la tua azienda. Il «prossimo passo» è un solo gesto per salire di tappa.',3],['È uno spunto di riflessione, non una valutazione professionale o psicologica.',1.5]];
   const tot=bl.reduce((a,b)=>a+b[1],0),av=h-148;let yy=y+66;
@@ -197,7 +197,7 @@ function profile(){
   }
   const [ax,ay,aw,ah]=wide?[716,336,464,404]:[24,454,342,236],gap=wide?62:34;card(ax,ay,aw,ah,'#fff',28);txt('Aree',ax+20,ay+28,21,INK,800);txt(real?'valori di esempio':'disponibili dopo il test',ax+aw-20,ay+28,13,'#667',400,RIGHT);
   [['Ascolto',.9],['Feedback',.7],['Crescita',.55],['Equità',.8],['Benessere',.4]].forEach(([l,v],n)=>{const y=ay+66+n*gap;
-    txt(l,ax+20,y,14);if(!real){txt('N/A',ax+110,y,14,INK,600);return}card(ax+110,y-7,(aw-130)*v*min(1,(millis()-born)/700),14,n%2?INK:VERVEINE,7)});
+    txt(l,ax+20,y,14);if(!real){txt('N/A',ax+110,y,14,INK,600);return}card(ax+110,y-7,(aw-130)*v*min(1,(millis()-born)/700),14,n%2?VASO:PRATO,7)});
 }
 
 // ==================================================================
@@ -206,7 +206,7 @@ function profile(){
 // Schermata «I tuoi dati» (nome, ruolo, azienda, team, colore) e pop-up su trattamento dei dati e cookie.
 // Tutto è dimostrativo: i dati restano nel browser (storeItem di p5) e nessun cookie di tracciamento viene attivato.
 
-const avc=()=>[MENTHE,VERVEINE,LIMONADE,BRUME];                                   // colori scelti per il profilo
+const avc=()=>[MENTHE,VERVEINE,LIMONADE,VASO];                                   // colori scelti per il profilo
 const ini=s=>s.trim().split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('')||'?'; // iniziali
 const cut=(s,n)=>s.length>n?s.slice(0,n-1)+'…':s;                                // accorcia un testo troppo lungo
 const setPop=v=>{cpop=v;place()};                                                // apre/chiude un pop-up e nasconde i campi HTML
@@ -258,9 +258,9 @@ const sw=(x,y,on,fn)=>{card(x,y,54,30,on?VERVEINE:'#C5D3CF',15);noStroke();fill(
 // Pop-up su trattamento dei dati e cookie: 1 = scelta iniziale, 2 = scelte dettagliate, 3 = informativa.
 // Finché non c'è una scelta salvata (consent) non si chiude toccando fuori.
 function popup(){
-  card(-2000,-2000,5000,5000,'rgba(18,51,46,.88)',0);hit(-2000,-2000,5000,5000,()=>{if(consent)setPop(0)});
+  card(-2000,-2000,5000,5000,'rgba(20,30,60,.88)',0);hit(-2000,-2000,5000,5000,()=>{if(consent)setPop(0)});
   const [x,y,w,h]=wide?[300,70,600,620]:[20,66,350,640],p=x+28,iw=w-56,by=y+h-82;
-  card(x,y,w,h,PANNA,34);hit(x,y,w,h,()=>{});
+  card(x,y,w,h,PANNA,34);hit(x,y,w,h,blocca);
   const title=s=>txt(s,p,y+50,wide?32:26,INK,400,LEFT,'Young Serif');
   const link=(s,yy,fn)=>{txt(s,p,yy,15,INK,800);hit(p-6,yy-14,iw+12,28,fn)};
   if(cpop===1){
